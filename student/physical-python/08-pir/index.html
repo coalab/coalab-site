@@ -1,0 +1,75 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#205b48">
+<title>08장 PIR 센서로 움직임 감지 | 파이썬 × 아두이노 | COALAB 학생 학습실</title>
+<meta name="description" content="파이썬×아두이노 08장 PIR 센서로 움직임 감지 - 사람이 움직이면 감지하고 횟수를 셉니다.">
+<link rel="canonical" href="https://coalab.co.kr/student/physical-python/08-pir/">
+<link rel="stylesheet" href="/student/style.css"><link rel="stylesheet" href="/student/physical-python/physical.css"></head><body>
+<header><div class="nav"><a class="brand" href="/student/">🌿 COALAB 학생 학습실</a><nav class="navlinks" aria-label="주 메뉴"><a href="/student/">전체 과정</a><a href="/student/physical-python/">파이썬×아두이노</a><a href="/">코아랩 홈</a></nav></div></header><main>
+<section class="hero"><div class="eyebrow">PYTHON × ARDUINO · Part 2 · 더 많은 센서 · 08장</div><h1>PIR 센서로 움직임 감지</h1><p>사람이 움직이면 감지하고 횟수를 셉니다.</p><a class="btn alt" href="/student/physical-python/setup/">먼저 환경 준비하기</a></section>
+<section class="panel"><h2>준비물</h2><ul class="check"><li>아두이노 우노(또는 호환 보드)</li><li>USB 케이블</li><li>브레드보드</li><li>점퍼선(수-수)</li><li>PIR 인체감지센서 1개</li></ul></section>
+<section class="panel"><h2>원리 쏙쏙</h2><p>PIR 센서는 사람의 몸에서 나오는 적외선이 바뀌는 것을 감지해요. 움직임이 있으면 OUT 핀이 HIGH(1), 없으면 LOW(0)가 됩니다.</p>
+<p>5장의 버튼처럼 0에서 1로 바뀌는 순간만 세면 "몇 번 지나갔는지"를 알 수 있어요.</p></section>
+<section class="panel"><h2>회로 연결</h2><div class="figure"><svg viewBox="0 0 760 274" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PIR 센서로 움직임 감지 회로 연결도" class="circuit">
+<rect x="20" y="24" width="150" height="226" rx="14" fill="#177b8c"/>
+<text x="95" y="52" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">Arduino UNO</text>
+<text x="158" y="91" text-anchor="end" fill="#fff" font-size="16" font-weight="600">5V</text>
+<circle cx="170" cy="86" r="6" fill="#1b1b1b"/>
+<text x="158" y="143" text-anchor="end" fill="#fff" font-size="16" font-weight="600">D2</text>
+<circle cx="170" cy="138" r="6" fill="#1b1b1b"/>
+<text x="158" y="195" text-anchor="end" fill="#fff" font-size="16" font-weight="600">GND</text>
+<circle cx="170" cy="190" r="6" fill="#1b1b1b"/>
+<rect x="500" y="24" width="220" height="158" rx="12" fill="#f4f1e8" stroke="#8a8472"/>
+<text x="514" y="52" fill="#2c2a25" font-size="15" font-weight="700">PIR 센서</text>
+<circle cx="500" cy="80" r="6" fill="#1b1b1b"/>
+<text x="514" y="85" fill="#2c2a25" font-size="14">VCC</text>
+<circle cx="500" cy="118" r="6" fill="#1b1b1b"/>
+<text x="514" y="123" fill="#2c2a25" font-size="14">OUT</text>
+<circle cx="500" cy="156" r="6" fill="#1b1b1b"/>
+<text x="514" y="161" fill="#2c2a25" font-size="14">GND</text>
+<polyline points="170,86 230,86 230,80 500,80" fill="none" stroke="#d9392b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="170,138 264,138 264,118 500,118" fill="none" stroke="#e0a31a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="170,190 298,190 298,156 500,156" fill="none" stroke="#2b2b2b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg></div><p class="fine">선 색: 빨강=5V, 검정=GND, 노랑·주황=신호</p><table class="pins"><thead><tr><th>시작</th><th>끝</th><th>선 색 · 비고</th></tr></thead><tbody><tr><td>5V</td><td>PIR 센서 · VCC</td><td>빨강(전원)</td></tr><tr><td>D2</td><td>PIR 센서 · OUT</td><td>노랑(신호)</td></tr><tr><td>GND</td><td>PIR 센서 · GND</td><td>검정(GND)</td></tr></tbody></table><div class="callout tip">전원을 연결한 뒤 약 30초~1분은 센서가 주변을 익히는 시간이라 값이 불안정할 수 있어요.</div><div class="callout tip">센서 뒷면의 주황색 조절 나사로 감도와 유지 시간을 바꿀 수 있는 모델이 많아요.</div></section>
+<section class="panel"><h2>1단계 · 아두이노 코드 올리기</h2><p>Arduino IDE에서 스케치를 열어 보드에 업로드하세요. 업로드가 끝나면 시리얼 모니터는 반드시 닫아야 해요.</p><div class="code"><div class="code-bar"><span>Arduino 스케치 (.ino)</span><button type="button" class="copy" data-copy>복사</button></div><pre><code class="lang-cpp">// 코아랩 파이썬 x 아두이노 - 08 PIR 인체감지센서
+const int PIR_PIN = 2;
+
+void setup() {
+  pinMode(PIR_PIN, INPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  Serial.println(digitalRead(PIR_PIN));
+  delay(200);
+}
+</code></pre></div></section>
+<section class="panel"><h2>2단계 · 파이썬 실행하기</h2><p>터미널에서 포트 이름을 넣어 실행해요. 포트 이름은 환경 준비 페이지에서 확인할 수 있어요.</p><div class="code"><div class="code-bar"><span>실행 명령</span><button type="button" class="copy" data-copy>복사</button></div><pre><code class="lang-bash">python python/08_pir_motion.py --port COM3</code></pre></div><div class="code"><div class="code-bar"><span>파이썬 코드 (.py)</span><button type="button" class="copy" data-copy>복사</button></div><pre><code class="lang-python">&quot;&quot;&quot;코아랩 파이썬 x 아두이노 - 08 PIR 인체감지센서
+
+PIR 센서로 움직임을 감지해 횟수를 세고 알려줍니다.
+실행: python python/08_pir_motion.py --port COM3
+&quot;&quot;&quot;
+import argparse
+import serial  # pip install pyserial
+
+parser = argparse.ArgumentParser()
+parser.add_argument(&quot;--port&quot;, required=True, help=&quot;예: COM3, /dev/ttyUSB0&quot;)
+args = parser.parse_args()
+
+ser = serial.Serial(args.port, 9600, timeout=2)
+count = 0
+last = 0
+
+while True:
+    line = ser.readline().decode().strip()
+    if line not in (&quot;0&quot;, &quot;1&quot;):
+        continue
+    now = int(line)
+    if now == 1 and last == 0:
+        count += 1
+        print(f&quot;움직임 감지! ({count}번째)&quot;)
+    last = now
+</code></pre></div></section>
+<section class="panel"><h2>실행 결과 (예시)</h2><pre class="out">움직임 감지! (1번째)
+움직임 감지! (2번째)</pre><p class="fine">값은 환경에 따라 달라요. 종료는 Ctrl+C.</p></section>
+<section class="panel"><h2>도전 과제</h2><ul class="check"><li><strong>쉬움</strong> 감지될 때마다 &quot;안녕하세요!&quot;라고 출력해 보세요.</li><li><strong>도전</strong> 7장의 부저와 합쳐서, 움직임이 감지되면 부저가 울리는 경비 장치를 만들어 보세요.</li></ul></section>
+<section class="panel"><h2>자주 나는 오류</h2><table class="qa"><tbody><tr><th>계속 1이 나와요</th><td>전원을 켠 직후엔 불안정해요. 1분 기다린 뒤에도 그러면 감도 나사를 줄여 보세요.</td></tr><tr><th>한 번만 감지돼요</th><td>센서가 움직임이 없다고 판단하는 유지 시간이 길면 다음 감지까지 기다려야 해요.</td></tr></tbody></table></section>
+<nav class="chapter-nav" aria-label="이전·다음 장"><a class="btn alt" href="/student/physical-python/07-buzzer/">← 07장 부저 울리기</a><a class="btn" href="/student/physical-python/09-dht11/">09장 DHT11로 온도와 습도 읽기 →</a></nav></main><footer class="footer">© 2026 COALAB 코아랩평생교육원 · 수업에서 검증 중인 시험판입니다 · <a href="/">메인 홈페이지</a></footer><script src="/student/physical-python/physical.js"></script></body></html>

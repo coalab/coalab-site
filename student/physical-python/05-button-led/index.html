@@ -1,0 +1,88 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#205b48">
+<title>05장 푸시버튼으로 LED 켜기 | 파이썬 × 아두이노 | COALAB 학생 학습실</title>
+<meta name="description" content="파이썬×아두이노 05장 푸시버튼으로 LED 켜기 - 버튼을 누르면 LED가 켜지고, 누른 횟수를 파이썬이 셉니다.">
+<link rel="canonical" href="https://coalab.co.kr/student/physical-python/05-button-led/">
+<link rel="stylesheet" href="/student/style.css"><link rel="stylesheet" href="/student/physical-python/physical.css"></head><body>
+<header><div class="nav"><a class="brand" href="/student/">🌿 COALAB 학생 학습실</a><nav class="navlinks" aria-label="주 메뉴"><a href="/student/">전체 과정</a><a href="/student/physical-python/">파이썬×아두이노</a><a href="/">코아랩 홈</a></nav></div></header><main>
+<section class="hero"><div class="eyebrow">PYTHON × ARDUINO · Part 1 · 센서 읽기 · 05장</div><h1>푸시버튼으로 LED 켜기</h1><p>버튼을 누르면 LED가 켜지고, 누른 횟수를 파이썬이 셉니다.</p><a class="btn alt" href="/student/physical-python/setup/">먼저 환경 준비하기</a></section>
+<section class="panel"><h2>준비물</h2><ul class="check"><li>아두이노 우노(또는 호환 보드)</li><li>USB 케이블</li><li>브레드보드</li><li>점퍼선(수-수)</li><li>푸시버튼 1개</li><li>LED 1개(빨강)</li><li>220Ω 저항 1개</li></ul></section>
+<section class="panel"><h2>원리 쏙쏙</h2><p>버튼의 한쪽 다리는 D2, 다른 쪽 다리는 GND에 연결해요. 이때 <code>INPUT_PULLUP</code> 모드를 쓰면 아두이노 안의 저항이 D2를 평소에 HIGH로 잡아 주고, 버튼을 누르면 GND와 이어져 LOW가 됩니다. 그래서 "누르면 LOW"로 판단해요.</p>
+<p>파이썬은 0에서 1로 바뀌는 순간만 세어 누른 횟수를 계산해요. 계속 누르고 있어도 한 번으로 세는 것이 핵심이에요.</p></section>
+<section class="panel"><h2>회로 연결</h2><div class="figure"><svg viewBox="0 0 760 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="푸시버튼으로 LED 켜기 회로 연결도" class="circuit">
+<rect x="20" y="24" width="150" height="262" rx="14" fill="#177b8c"/>
+<text x="95" y="52" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">Arduino UNO</text>
+<text x="158" y="91" text-anchor="end" fill="#fff" font-size="16" font-weight="600">D7</text>
+<circle cx="170" cy="86" r="6" fill="#1b1b1b"/>
+<text x="158" y="143" text-anchor="end" fill="#fff" font-size="16" font-weight="600">GND</text>
+<circle cx="170" cy="138" r="6" fill="#1b1b1b"/>
+<text x="158" y="195" text-anchor="end" fill="#fff" font-size="16" font-weight="600">D2</text>
+<circle cx="170" cy="190" r="6" fill="#1b1b1b"/>
+<rect x="500" y="24" width="220" height="120" rx="12" fill="#f4f1e8" stroke="#8a8472"/>
+<text x="514" y="52" fill="#2c2a25" font-size="15" font-weight="700">LED (빨강)</text>
+<circle cx="500" cy="80" r="6" fill="#1b1b1b"/>
+<text x="514" y="85" fill="#2c2a25" font-size="14">+ (긴 다리)</text>
+<circle cx="500" cy="118" r="6" fill="#1b1b1b"/>
+<text x="514" y="123" fill="#2c2a25" font-size="14">− (짧은 다리)</text>
+<rect x="500" y="166" width="220" height="120" rx="12" fill="#f4f1e8" stroke="#8a8472"/>
+<text x="514" y="194" fill="#2c2a25" font-size="15" font-weight="700">푸시버튼</text>
+<circle cx="500" cy="222" r="6" fill="#1b1b1b"/>
+<text x="514" y="227" fill="#2c2a25" font-size="14">한쪽 다리</text>
+<circle cx="500" cy="260" r="6" fill="#1b1b1b"/>
+<text x="514" y="265" fill="#2c2a25" font-size="14">다른 쪽 다리</text>
+<polyline points="170,86 230,86 230,80 500,80" fill="none" stroke="#e0a31a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="335.0" y="70" width="60" height="20" rx="5" fill="#e3c9a0" stroke="#a07a3a"/>
+<text x="365.0" y="64" text-anchor="middle" fill="#2c2a25" font-size="13" font-weight="700">220Ω</text>
+<polyline points="170,138 264,138 264,118 500,118" fill="none" stroke="#2b2b2b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="170,190 298,190 298,222 500,222" fill="none" stroke="#e8832a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="170,138 332,138 332,260 500,260" fill="none" stroke="#2b2b2b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg></div><p class="fine">선 색: 빨강=5V, 검정=GND, 노랑·주황=신호</p><table class="pins"><thead><tr><th>시작</th><th>끝</th><th>선 색 · 비고</th></tr></thead><tbody><tr><td>D7</td><td>LED · + (긴 다리)</td><td>노랑(신호) · 중간에 220Ω 저항</td></tr><tr><td>GND</td><td>LED · − (짧은 다리)</td><td>검정(GND)</td></tr><tr><td>D2</td><td>푸시버튼 · 한쪽 다리</td><td>주황(신호)</td></tr><tr><td>GND</td><td>푸시버튼 · 다른 쪽 다리</td><td>검정(GND)</td></tr></tbody></table><div class="callout tip">푸시버튼은 다리가 4개예요. 마주 보는 두 다리는 안에서 이미 연결되어 있으니, 대각선 방향의 다리 두 개를 쓰면 헷갈리지 않아요.</div><div class="callout tip">수업에서 사용한 회로(LED는 D7, 버튼은 D2)에 맞춘 코드예요.</div></section>
+<section class="panel"><h2>1단계 · 아두이노 코드 올리기</h2><p>Arduino IDE에서 스케치를 열어 보드에 업로드하세요. 업로드가 끝나면 시리얼 모니터는 반드시 닫아야 해요.</p><div class="code"><div class="code-bar"><span>Arduino 스케치 (.ino)</span><button type="button" class="copy" data-copy>복사</button></div><pre><code class="lang-cpp">// 코아랩 파이썬 x 아두이노 - 05 푸시버튼 + LED
+// 회로: 버튼 한쪽 - D2, 다른 쪽 - GND / LED(+) - 220Ω - D7, LED(-) - GND
+const int BTN_PIN = 2;
+const int LED_PIN = 7;
+
+void setup() {
+  pinMode(BTN_PIN, INPUT_PULLUP);  // 평소 HIGH, 누르면 LOW
+  pinMode(LED_PIN, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int pressed = (digitalRead(BTN_PIN) == LOW);
+  digitalWrite(LED_PIN, pressed);  // 누르는 동안 LED 켜짐
+  Serial.println(pressed);         // 1: 눌림, 0: 안 눌림
+  delay(50);
+}
+</code></pre></div></section>
+<section class="panel"><h2>2단계 · 파이썬 실행하기</h2><p>터미널에서 포트 이름을 넣어 실행해요. 포트 이름은 환경 준비 페이지에서 확인할 수 있어요.</p><div class="code"><div class="code-bar"><span>실행 명령</span><button type="button" class="copy" data-copy>복사</button></div><pre><code class="lang-bash">python python/05_push_button.py --port COM3</code></pre></div><div class="code"><div class="code-bar"><span>파이썬 코드 (.py)</span><button type="button" class="copy" data-copy>복사</button></div><pre><code class="lang-python">&quot;&quot;&quot;코아랩 파이썬 x 아두이노 - 05 푸시버튼
+
+푸시버튼을 누른 횟수를 세어 화면에 표시합니다. (D7에 연결한 LED도 함께 켜짐)
+실행: python python/05_push_button.py --port COM3
+&quot;&quot;&quot;
+import argparse
+import serial  # pip install pyserial
+
+parser = argparse.ArgumentParser()
+parser.add_argument(&quot;--port&quot;, required=True, help=&quot;예: COM3, /dev/ttyUSB0&quot;)
+args = parser.parse_args()
+
+ser = serial.Serial(args.port, 9600, timeout=2)
+count = 0
+last = 0
+
+while True:
+    line = ser.readline().decode().strip()
+    if line not in (&quot;0&quot;, &quot;1&quot;):
+        continue
+    now = int(line)
+    if now == 1 and last == 0:
+        count += 1
+        print(f&quot;버튼 {count}번 눌림!&quot;)
+    last = now
+</code></pre></div></section>
+<section class="panel"><h2>실행 결과 (예시)</h2><pre class="out">버튼 1번 눌림!
+버튼 2번 눌림!
+버튼 3번 눌림!</pre><p class="fine">값은 환경에 따라 달라요. 종료는 Ctrl+C.</p></section>
+<section class="panel"><h2>도전 과제</h2><ul class="check"><li><strong>쉬움</strong> 5번 누르면 &quot;5번 눌렀어요!&quot;라고 알리게 해 보세요.</li><li><strong>도전</strong> 1초 안에 2번 누르면 &quot;더블 클릭!&quot;이라고 출력해 보세요.</li></ul></section>
+<section class="panel"><h2>자주 나는 오류</h2><table class="qa"><tbody><tr><th>누르지 않아도 계속 눌린 것으로 나와요</th><td>버튼 한쪽이 GND에 연결되지 않았거나 같은 쪽 다리를 쓴 것일 수 있어요. 대각선 다리를 쓰세요.</td></tr><tr><th>LED가 항상 켜져 있어요</th><td>스케치의 LED_PIN과 회로의 핀 번호가 같은지 확인하세요.</td></tr></tbody></table></section>
+<nav class="chapter-nav" aria-label="이전·다음 장"><a class="btn alt" href="/student/physical-python/04-potentiometer/">← 04장 가변저항 돌려 값 읽기</a><a class="btn" href="/student/physical-python/06-ultrasonic/">06장 초음파센서로 거리 재기 →</a></nav></main><footer class="footer">© 2026 COALAB 코아랩평생교육원 · 수업에서 검증 중인 시험판입니다 · <a href="/">메인 홈페이지</a></footer><script src="/student/physical-python/physical.js"></script></body></html>

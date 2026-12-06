@@ -1,0 +1,14 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#205b48">
+<title>환경 준비 | 파이썬 × 아두이노 | COALAB 학생 학습실</title>
+<meta name="description" content="파이썬 × 아두이노 실습을 시작하기 전에 필요한 프로그램 설치와 포트 확인 방법">
+<link rel="canonical" href="https://coalab.co.kr/student/physical-python/setup/">
+<link rel="stylesheet" href="/student/style.css"><link rel="stylesheet" href="/student/physical-python/physical.css"></head><body>
+<header><div class="nav"><a class="brand" href="/student/">🌿 COALAB 학생 학습실</a><nav class="navlinks" aria-label="주 메뉴"><a href="/student/">전체 과정</a><a href="/student/physical-python/">파이썬×아두이노</a><a href="/">코아랩 홈</a></nav></div></header><main>
+<section class="hero"><div class="eyebrow">PYTHON × ARDUINO · 시작하기</div><h1>환경 준비</h1><p>한 번만 해 두면 모든 장에서 같은 방법으로 실습해요.</p></section>
+<section class="panel"><h2>1. 프로그램 설치</h2><ul class="check"><li><strong>Arduino IDE</strong>를 설치합니다.</li><li><strong>Python 3.9 이상</strong>을 설치합니다. (설치할 때 "Add Python to PATH"를 꼭 체크)</li><li>터미널(윈도우는 명령 프롬프트)에서 <code>pip install pyserial</code>을 실행합니다.</li></ul></section>
+<section class="panel"><h2>2. 소스 코드 받기</h2><p>아래 명령으로 내려받거나, GitHub 저장소 페이지에서 ZIP 파일을 받아 압축을 풀어도 돼요.</p><div class="code"><div class="code-bar"><span>터미널</span><button type="button" class="copy" data-copy>복사</button></div><pre><code class="lang-bash">git clone https://github.com/codingstar01/coalab-arduino.git
+cd coalab-arduino
+pip install -r requirements.txt</code></pre></div></section>
+<section class="panel"><h2>3. 포트 이름 확인</h2><p>아두이노를 USB로 연결하고 Arduino IDE의 보드 선택 칸에서 포트 이름을 확인해요.</p><table class="pins"><thead><tr><th>컴퓨터</th><th>포트 이름 예시</th></tr></thead><tbody><tr><td>윈도우</td><td>COM3</td></tr><tr><td>맥</td><td>/dev/cu.usbmodem…</td></tr><tr><td>리눅스</td><td>/dev/ttyUSB0 또는 /dev/ttyACM0</td></tr></tbody></table></section>
+<section class="panel"><h2>4. 실습 순서(모든 장 공통)</h2><ol class="steps"><li>회로를 연결해요. (전원은 마지막에 꽂아요)</li><li>Arduino IDE에서 스케치를 업로드해요.</li><li>시리얼 모니터를 <strong>닫아요</strong>. (열려 있으면 파이썬이 포트를 쓸 수 없어요)</li><li>터미널에서 <code>python python/○○.py --port 포트이름</code>을 실행해요.</li><li>끝내려면 Ctrl+C를 눌러요.</li></ol></section>
+<div class="chapter-nav"><a class="btn alt" href="/student/physical-python/">← 목차</a><a class="btn" href="/student/physical-python/01-led/">01장 LED 깜빡이기 →</a></div></main><footer class="footer">© 2026 COALAB 코아랩평생교육원 · 수업에서 검증 중인 시험판입니다 · <a href="/">메인 홈페이지</a></footer><script src="/student/physical-python/physical.js"></script></body></html>

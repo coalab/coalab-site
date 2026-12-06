@@ -1,0 +1,91 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#205b48">
+<title>06장 초음파센서로 거리 재기 | 파이썬 × 아두이노 | COALAB 학생 학습실</title>
+<meta name="description" content="파이썬×아두이노 06장 초음파센서로 거리 재기 - 앞에 있는 물체까지의 거리를 cm로 재고, 가까우면 경고합니다.">
+<link rel="canonical" href="https://coalab.co.kr/student/physical-python/06-ultrasonic/">
+<link rel="stylesheet" href="/student/style.css"><link rel="stylesheet" href="/student/physical-python/physical.css"></head><body>
+<header><div class="nav"><a class="brand" href="/student/">🌿 COALAB 학생 학습실</a><nav class="navlinks" aria-label="주 메뉴"><a href="/student/">전체 과정</a><a href="/student/physical-python/">파이썬×아두이노</a><a href="/">코아랩 홈</a></nav></div></header><main>
+<section class="hero"><div class="eyebrow">PYTHON × ARDUINO · Part 2 · 더 많은 센서 · 06장</div><h1>초음파센서로 거리 재기</h1><p>앞에 있는 물체까지의 거리를 cm로 재고, 가까우면 경고합니다.</p><a class="btn alt" href="/student/physical-python/setup/">먼저 환경 준비하기</a></section>
+<section class="panel"><h2>준비물</h2><ul class="check"><li>아두이노 우노(또는 호환 보드)</li><li>USB 케이블</li><li>브레드보드</li><li>점퍼선(수-수)</li><li>초음파센서 HC-SR04 1개</li></ul></section>
+<section class="panel"><h2>원리 쏙쏙</h2><p>HC-SR04는 초음파를 쏘고(Trig), 돌아오는 시간을 재서(Echo) 거리를 알려 줘요. 소리의 속도는 1마이크로초(µs)에 약 0.034cm이고, 갔다가 돌아온 시간이므로 2로 나눕니다.</p>
+<p><code>거리(cm) = 시간(µs) × 0.034 ÷ 2</code></p>
+<p>아두이노는 거리를 계산해 보내고, 파이썬은 20cm보다 가까우면 경고를 출력해요.</p></section>
+<section class="panel"><h2>회로 연결</h2><div class="figure"><svg viewBox="0 0 760 326" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="초음파센서로 거리 재기 회로 연결도" class="circuit">
+<rect x="20" y="24" width="150" height="278" rx="14" fill="#177b8c"/>
+<text x="95" y="52" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">Arduino UNO</text>
+<text x="158" y="91" text-anchor="end" fill="#fff" font-size="16" font-weight="600">5V</text>
+<circle cx="170" cy="86" r="6" fill="#1b1b1b"/>
+<text x="158" y="143" text-anchor="end" fill="#fff" font-size="16" font-weight="600">D10</text>
+<circle cx="170" cy="138" r="6" fill="#1b1b1b"/>
+<text x="158" y="195" text-anchor="end" fill="#fff" font-size="16" font-weight="600">D9</text>
+<circle cx="170" cy="190" r="6" fill="#1b1b1b"/>
+<text x="158" y="247" text-anchor="end" fill="#fff" font-size="16" font-weight="600">GND</text>
+<circle cx="170" cy="242" r="6" fill="#1b1b1b"/>
+<rect x="500" y="24" width="220" height="196" rx="12" fill="#f4f1e8" stroke="#8a8472"/>
+<text x="514" y="52" fill="#2c2a25" font-size="15" font-weight="700">HC-SR04</text>
+<circle cx="500" cy="80" r="6" fill="#1b1b1b"/>
+<text x="514" y="85" fill="#2c2a25" font-size="14">VCC</text>
+<circle cx="500" cy="118" r="6" fill="#1b1b1b"/>
+<text x="514" y="123" fill="#2c2a25" font-size="14">Trig</text>
+<circle cx="500" cy="156" r="6" fill="#1b1b1b"/>
+<text x="514" y="161" fill="#2c2a25" font-size="14">Echo</text>
+<circle cx="500" cy="194" r="6" fill="#1b1b1b"/>
+<text x="514" y="199" fill="#2c2a25" font-size="14">GND</text>
+<polyline points="170,86 230,86 230,80 500,80" fill="none" stroke="#d9392b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="170,138 264,138 264,118 500,118" fill="none" stroke="#e0a31a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="170,190 298,190 298,156 500,156" fill="none" stroke="#e8832a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="170,242 332,242 332,194 500,194" fill="none" stroke="#2b2b2b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg></div><p class="fine">선 색: 빨강=5V, 검정=GND, 노랑·주황=신호</p><table class="pins"><thead><tr><th>시작</th><th>끝</th><th>선 색 · 비고</th></tr></thead><tbody><tr><td>5V</td><td>HC-SR04 · VCC</td><td>빨강(전원)</td></tr><tr><td>D10</td><td>HC-SR04 · Trig</td><td>노랑(신호)</td></tr><tr><td>D9</td><td>HC-SR04 · Echo</td><td>주황(신호)</td></tr><tr><td>GND</td><td>HC-SR04 · GND</td><td>검정(GND)</td></tr></tbody></table><div class="callout tip">거리가 0으로 나오면 측정에 실패한 것이에요. 파이썬 코드는 0을 건너뛰어요.</div></section>
+<section class="panel"><h2>1단계 · 아두이노 코드 올리기</h2><p>Arduino IDE에서 스케치를 열어 보드에 업로드하세요. 업로드가 끝나면 시리얼 모니터는 반드시 닫아야 해요.</p><div class="code"><div class="code-bar"><span>Arduino 스케치 (.ino)</span><button type="button" class="copy" data-copy>복사</button></div><pre><code class="lang-cpp">// 코아랩 파이썬 x 아두이노 - 06 초음파 거리센서(HC-SR04)
+const int TRIG = 10;
+const int ECHO = 9;
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+}
+
+void loop() {
+  digitalWrite(TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+  long us = pulseIn(ECHO, HIGH, 30000);
+  Serial.println(us * 0.034 / 2);
+  delay(200);
+}
+</code></pre></div></section>
+<section class="panel"><h2>2단계 · 파이썬 실행하기</h2><p>터미널에서 포트 이름을 넣어 실행해요. 포트 이름은 환경 준비 페이지에서 확인할 수 있어요.</p><div class="code"><div class="code-bar"><span>실행 명령</span><button type="button" class="copy" data-copy>복사</button></div><pre><code class="lang-bash">python python/06_ultrasonic.py --port COM3</code></pre></div><div class="code"><div class="code-bar"><span>파이썬 코드 (.py)</span><button type="button" class="copy" data-copy>복사</button></div><pre><code class="lang-python">&quot;&quot;&quot;코아랩 파이썬 x 아두이노 - 06 초음파 거리센서(HC-SR04)
+
+초음파센서로 거리를 재서 cm로 표시하고, 가까우면 경고합니다.
+실행: python python/06_ultrasonic.py --port COM3
+&quot;&quot;&quot;
+import argparse
+import serial  # pip install pyserial
+
+parser = argparse.ArgumentParser()
+parser.add_argument(&quot;--port&quot;, required=True, help=&quot;예: COM3, /dev/ttyUSB0&quot;)
+args = parser.parse_args()
+
+ser = serial.Serial(args.port, 9600, timeout=2)
+
+while True:
+    line = ser.readline().decode().strip()
+    try:
+        cm = float(line)
+    except ValueError:
+        continue
+    if cm == 0:
+        continue  # 측정 실패
+    print(f&quot;거리 {cm:.1f}cm&quot;)
+    if cm &lt; 20:
+        print(&quot;너무 가까워요!&quot;)
+</code></pre></div></section>
+<section class="panel"><h2>실행 결과 (예시)</h2><pre class="out">거리 85.4cm
+거리 42.1cm
+거리 15.3cm
+너무 가까워요!</pre><p class="fine">값은 환경에 따라 달라요. 종료는 Ctrl+C.</p></section>
+<section class="panel"><h2>도전 과제</h2><ul class="check"><li><strong>쉬움</strong> 경고 거리를 20cm에서 10cm로 바꿔 보세요.</li><li><strong>도전</strong> 거리에 따라 &quot;멀어요 / 보통 / 가까워요&quot; 3단계로 출력해 보세요.</li></ul></section>
+<section class="panel"><h2>자주 나는 오류</h2><table class="qa"><tbody><tr><th>값이 계속 0이에요</th><td>Trig와 Echo를 서로 바꿔 꽂았거나 VCC가 연결되지 않았을 수 있어요.</td></tr><tr><th>값이 널뛰어요</th><td>센서 앞에 부드러운 천이나 비스듬한 면이 있으면 초음파가 잘 돌아오지 않아요.</td></tr></tbody></table></section>
+<nav class="chapter-nav" aria-label="이전·다음 장"><a class="btn alt" href="/student/physical-python/05-button-led/">← 05장 푸시버튼으로 LED 켜기</a><a class="btn" href="/student/physical-python/07-buzzer/">07장 부저 울리기 →</a></nav></main><footer class="footer">© 2026 COALAB 코아랩평생교육원 · 수업에서 검증 중인 시험판입니다 · <a href="/">메인 홈페이지</a></footer><script src="/student/physical-python/physical.js"></script></body></html>

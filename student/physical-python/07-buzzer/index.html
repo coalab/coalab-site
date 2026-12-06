@@ -1,0 +1,72 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#205b48">
+<title>07장 부저 울리기 | 파이썬 × 아두이노 | COALAB 학생 학습실</title>
+<meta name="description" content="파이썬×아두이노 07장 부저 울리기 - 파이썬에서 신호를 보내 부저를 울립니다.">
+<link rel="canonical" href="https://coalab.co.kr/student/physical-python/07-buzzer/">
+<link rel="stylesheet" href="/student/style.css"><link rel="stylesheet" href="/student/physical-python/physical.css"></head><body>
+<header><div class="nav"><a class="brand" href="/student/">🌿 COALAB 학생 학습실</a><nav class="navlinks" aria-label="주 메뉴"><a href="/student/">전체 과정</a><a href="/student/physical-python/">파이썬×아두이노</a><a href="/">코아랩 홈</a></nav></div></header><main>
+<section class="hero"><div class="eyebrow">PYTHON × ARDUINO · Part 2 · 더 많은 센서 · 07장</div><h1>부저 울리기</h1><p>파이썬에서 신호를 보내 부저를 울립니다.</p><a class="btn alt" href="/student/physical-python/setup/">먼저 환경 준비하기</a></section>
+<section class="panel"><h2>준비물</h2><ul class="check"><li>아두이노 우노(또는 호환 보드)</li><li>USB 케이블</li><li>브레드보드</li><li>점퍼선(수-수)</li><li>능동 부저 1개</li></ul></section>
+<section class="panel"><h2>원리 쏙쏙</h2><p>능동 부저는 전원만 주면 스스로 소리를 내는 부저예요. 파이썬이 <code>'1'</code>을 보내면 아두이노가 8번 핀을 0.2초 동안 HIGH로 만들어 "삑" 소리를 냅니다.</p>
+<p>1장의 LED와 같은 방식이라, 보내는 글자와 하는 일만 바꾸면 다양한 장치를 같은 방법으로 제어할 수 있다는 점을 확인해 보세요.</p></section>
+<section class="panel"><h2>회로 연결</h2><div class="figure"><svg viewBox="0 0 760 222" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="부저 울리기 회로 연결도" class="circuit">
+<rect x="20" y="24" width="150" height="174" rx="14" fill="#177b8c"/>
+<text x="95" y="52" text-anchor="middle" fill="#fff" font-size="16" font-weight="700">Arduino UNO</text>
+<text x="158" y="91" text-anchor="end" fill="#fff" font-size="16" font-weight="600">D8</text>
+<circle cx="170" cy="86" r="6" fill="#1b1b1b"/>
+<text x="158" y="143" text-anchor="end" fill="#fff" font-size="16" font-weight="600">GND</text>
+<circle cx="170" cy="138" r="6" fill="#1b1b1b"/>
+<rect x="500" y="24" width="220" height="120" rx="12" fill="#f4f1e8" stroke="#8a8472"/>
+<text x="514" y="52" fill="#2c2a25" font-size="15" font-weight="700">능동 부저</text>
+<circle cx="500" cy="80" r="6" fill="#1b1b1b"/>
+<text x="514" y="85" fill="#2c2a25" font-size="14">+ (긴 다리)</text>
+<circle cx="500" cy="118" r="6" fill="#1b1b1b"/>
+<text x="514" y="123" fill="#2c2a25" font-size="14">− (짧은 다리)</text>
+<polyline points="170,86 230,86 230,80 500,80" fill="none" stroke="#e0a31a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="170,138 264,138 264,118 500,118" fill="none" stroke="#2b2b2b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg></div><p class="fine">선 색: 빨강=5V, 검정=GND, 노랑·주황=신호</p><table class="pins"><thead><tr><th>시작</th><th>끝</th><th>선 색 · 비고</th></tr></thead><tbody><tr><td>D8</td><td>능동 부저 · + (긴 다리)</td><td>노랑(신호)</td></tr><tr><td>GND</td><td>능동 부저 · − (짧은 다리)</td><td>검정(GND)</td></tr></tbody></table><div class="callout warn">수동 부저(소리 높이를 코드로 정해 줘야 하는 부저)는 이 코드로는 소리가 거의 나지 않아요. 뒷면 스티커가 있거나 '능동'이라고 적힌 부저를 쓰세요.</div></section>
+<section class="panel"><h2>1단계 · 아두이노 코드 올리기</h2><p>Arduino IDE에서 스케치를 열어 보드에 업로드하세요. 업로드가 끝나면 시리얼 모니터는 반드시 닫아야 해요.</p><div class="code"><div class="code-bar"><span>Arduino 스케치 (.ino)</span><button type="button" class="copy" data-copy>복사</button></div><pre><code class="lang-cpp">// 코아랩 파이썬 x 아두이노 - 07 부저
+const int BUZZER_PIN = 8;
+
+void setup() {
+  pinMode(BUZZER_PIN, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  if (Serial.available() &gt; 0) {
+    char c = Serial.read();
+    if (c == &#x27;1&#x27;) {
+      digitalWrite(BUZZER_PIN, HIGH);
+      delay(200);
+      digitalWrite(BUZZER_PIN, LOW);
+    }
+  }
+}
+</code></pre></div></section>
+<section class="panel"><h2>2단계 · 파이썬 실행하기</h2><p>터미널에서 포트 이름을 넣어 실행해요. 포트 이름은 환경 준비 페이지에서 확인할 수 있어요.</p><div class="code"><div class="code-bar"><span>실행 명령</span><button type="button" class="copy" data-copy>복사</button></div><pre><code class="lang-bash">python python/07_buzzer.py --port COM3</code></pre></div><div class="code"><div class="code-bar"><span>파이썬 코드 (.py)</span><button type="button" class="copy" data-copy>복사</button></div><pre><code class="lang-python">&quot;&quot;&quot;코아랩 파이썬 x 아두이노 - 07 부저
+
+파이썬이 시리얼로 &#x27;1&#x27;을 보내면 아두이노가 부저를 0.2초 울립니다.
+실행: python python/07_buzzer.py --port COM3
+&quot;&quot;&quot;
+import argparse
+import time
+import serial  # pip install pyserial
+
+parser = argparse.ArgumentParser()
+parser.add_argument(&quot;--port&quot;, required=True, help=&quot;예: COM3, /dev/ttyUSB0&quot;)
+args = parser.parse_args()
+
+ser = serial.Serial(args.port, 9600, timeout=2)
+time.sleep(2)  # 아두이노 재시작 대기
+
+for i in range(3):
+    ser.write(b&quot;1&quot;)  # 삑!
+    print(f&quot;삑! ({i + 1}/3)&quot;)
+    time.sleep(0.7)
+</code></pre></div></section>
+<section class="panel"><h2>실행 결과 (예시)</h2><pre class="out">삑! (1/3)
+삑! (2/3)
+삑! (3/3)</pre><p class="fine">값은 환경에 따라 달라요. 종료는 Ctrl+C.</p></section>
+<section class="panel"><h2>도전 과제</h2><ul class="check"><li><strong>쉬움</strong> 울리는 횟수와 간격을 바꿔 보세요.</li><li><strong>도전</strong> 6장의 초음파센서와 합쳐서, 20cm보다 가까워지면 부저가 울리게 해 보세요.</li></ul></section>
+<section class="panel"><h2>자주 나는 오류</h2><table class="qa"><tbody><tr><th>소리가 안 나요</th><td>부저의 + 다리가 8번 핀 쪽인지, 능동 부저인지 확인하세요.</td></tr><tr><th>소리가 계속 나요</th><td>스케치가 올라갔는지, 8번 핀 선이 5V에 잘못 꽂히지 않았는지 확인하세요.</td></tr></tbody></table></section>
+<nav class="chapter-nav" aria-label="이전·다음 장"><a class="btn alt" href="/student/physical-python/06-ultrasonic/">← 06장 초음파센서로 거리 재기</a><a class="btn" href="/student/physical-python/08-pir/">08장 PIR 센서로 움직임 감지 →</a></nav></main><footer class="footer">© 2026 COALAB 코아랩평생교육원 · 수업에서 검증 중인 시험판입니다 · <a href="/">메인 홈페이지</a></footer><script src="/student/physical-python/physical.js"></script></body></html>
